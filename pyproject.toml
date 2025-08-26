@@ -11,4 +11,9 @@ dependencies = [
     "psycopg2-binary>=2.9.10",
     "reportlab>=4.4.3",
     "django-cors-headers>=4.7.0",
+    "plotly>=6.3.0",
+    "streamlit>=1.48.1",
+    "openai>=1.101.0",
+    "pandas>=2.3.2",
+    "numpy>=2.3.2",
 ]

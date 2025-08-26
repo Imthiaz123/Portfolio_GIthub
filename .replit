@@ -16,19 +16,19 @@ author = "agent"
 
 [[workflows.workflow.tasks]]
 task = "workflow.run"
-args = "Task Manager API"
+args = "Log Validator System"
 
 [[workflows.workflow]]
-name = "Task Manager API"
+name = "Log Validator System"
 author = "agent"
-
-[[workflows.workflow.tasks]]
-task = "shell.exec"
-args = "python run_taskmanager.py"
-waitForPort = 5000
 
 [workflows.workflow.metadata]
 outputType = "webview"
+
+[[workflows.workflow.tasks]]
+task = "shell.exec"
+args = "python run_server.py"
+waitForPort = 5000
 
 [[ports]]
 localPort = 5000

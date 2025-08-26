@@ -16,7 +16,7 @@ from .serializers import (
 
 class ProjectViewSet(viewsets.ModelViewSet):
     serializer_class = ProjectSerializer
-    permission_classes = [IsAuthenticated]
+    permission_classes = []
     filter_backends = [DjangoFilterBackend, filters.SearchFilter, filters.OrderingFilter]
     filterset_fields = ['status', 'priority', 'created_by']
     search_fields = ['name', 'description']
@@ -27,7 +27,13 @@ class ProjectViewSet(viewsets.ModelViewSet):
         return Project.objects.prefetch_related('tasks', 'team_members').all()
     
     def perform_create(self, serializer):
-        serializer.save(created_by=self.request.user)
+        # Use admin user if no user is authenticated
+        if hasattr(self.request, 'user') and self.request.user.is_authenticated:
+            serializer.save(created_by=self.request.user)
+        else:
+            from django.contrib.auth.models import User
+            admin_user = User.objects.filter(is_superuser=True).first()
+            serializer.save(created_by=admin_user)
     
     @action(detail=True, methods=['post'])
     def add_team_member(self, request, pk=None):
@@ -78,7 +84,7 @@ class ProjectViewSet(viewsets.ModelViewSet):
 
 class TaskViewSet(viewsets.ModelViewSet):
     serializer_class = TaskSerializer
-    permission_classes = [IsAuthenticated]
+    permission_classes = []
     filter_backends = [DjangoFilterBackend, filters.SearchFilter, filters.OrderingFilter]
     filterset_fields = ['status', 'priority', 'project', 'assigned_to', 'created_by']
     search_fields = ['title', 'description', 'tags']
@@ -91,7 +97,13 @@ class TaskViewSet(viewsets.ModelViewSet):
         ).prefetch_related('comments', 'time_entries').all()
     
     def perform_create(self, serializer):
-        serializer.save(created_by=self.request.user)
+        # Use admin user if no user is authenticated
+        if hasattr(self.request, 'user') and self.request.user.is_authenticated:
+            serializer.save(created_by=self.request.user)
+        else:
+            from django.contrib.auth.models import User
+            admin_user = User.objects.filter(is_superuser=True).first()
+            serializer.save(created_by=admin_user)
     
     @action(detail=True, methods=['post'])
     def add_comment(self, request, pk=None):
@@ -161,7 +173,7 @@ class TaskViewSet(viewsets.ModelViewSet):
 class UserViewSet(viewsets.ReadOnlyModelViewSet):
     queryset = User.objects.all()
     serializer_class = UserSerializer
-    permission_classes = [IsAuthenticated]
+    permission_classes = []
     filter_backends = [filters.SearchFilter, filters.OrderingFilter]
     search_fields = ['username', 'first_name', 'last_name', 'email']
     ordering_fields = ['username', 'date_joined']

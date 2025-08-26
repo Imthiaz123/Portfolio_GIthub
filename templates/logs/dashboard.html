@@ -1,0 +1,312 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Dashboard - Log Validator{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2>
+        <i class="fas fa-chart-bar me-2"></i>Log Analysis Dashboard
+    </h2>
+    <div class="btn-group">
+        <a href="{% url 'report' analysis.id %}" class="btn btn-outline-primary">
+            <i class="fas fa-file-alt me-1"></i>View Report
+        </a>
+        <a href="{% url 'download_csv' analysis.id %}" class="btn btn-outline-success">
+            <i class="fas fa-download me-1"></i>CSV
+        </a>
+        <a href="{% url 'download_pdf' analysis.id %}" class="btn btn-outline-danger">
+            <i class="fas fa-file-pdf me-1"></i>PDF
+        </a>
+    </div>
+</div>
+
+<!-- File Information -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="fas fa-file me-2"></i>{{ analysis.log_file.name }}
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-3">
+                        <strong>File Size:</strong><br>
+                        <span class="text-muted">{{ analysis.log_file.file_size|filesizeformat }}</span>
+                    </div>
+                    <div class="col-md-3">
+                        <strong>Total Entries:</strong><br>
+                        <span class="text-primary">{{ analysis.total_entries|floatformat:0 }}</span>
+                    </div>
+                    <div class="col-md-3">
+                        <strong>Log Format:</strong><br>
+                        <span class="text-info">{{ analysis.log_format_detected|default:"Unknown" }}</span>
+                    </div>
+                    <div class="col-md-3">
+                        <strong>Processing Time:</strong><br>
+                        <span class="text-success">{{ analysis.processing_time|floatformat:2 }}s</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Summary Cards -->
+<div class="row mb-4">
+    <div class="col-md-2">
+        <div class="card text-center bg-danger text-white">
+            <div class="card-body">
+                <h3>{{ analysis.critical_count }}</h3>
+                <small>CRITICAL</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-2">
+        <div class="card text-center bg-warning text-white">
+            <div class="card-body">
+                <h3>{{ analysis.error_count }}</h3>
+                <small>ERRORS</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-2">
+        <div class="card text-center bg-orange text-white">
+            <div class="card-body">
+                <h3>{{ analysis.warning_count }}</h3>
+                <small>WARNINGS</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-2">
+        <div class="card text-center bg-info text-white">
+            <div class="card-body">
+                <h3>{{ analysis.info_count }}</h3>
+                <small>INFO</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-2">
+        <div class="card text-center bg-secondary text-white">
+            <div class="card-body">
+                <h3>{{ analysis.debug_count }}</h3>
+                <small>DEBUG</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-2">
+        <div class="card text-center bg-purple text-white">
+            <div class="card-body">
+                <h3>{{ analysis.anomalies_detected }}</h3>
+                <small>ANOMALIES</small>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Charts -->
+<div class="row mb-4">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="fas fa-chart-pie me-2"></i>Log Level Distribution
+                </h5>
+            </div>
+            <div class="card-body">
+                <canvas id="logLevelsChart"></canvas>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="fas fa-chart-bar me-2"></i>Anomaly Severity
+                </h5>
+            </div>
+            <div class="card-body">
+                <canvas id="severityChart"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Anomalies Table -->
+{% if anomalies %}
+<div class="card mb-4">
+    <div class="card-header">
+        <h5 class="mb-0">
+            <i class="fas fa-exclamation-triangle me-2"></i>Recent Anomalies
+        </h5>
+    </div>
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th>Type</th>
+                        <th>Severity</th>
+                        <th>Description</th>
+                        <th>Line</th>
+                        <th>Time</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for anomaly in anomalies|slice:":10" %}
+                    <tr>
+                        <td>
+                            <span class="badge bg-secondary">{{ anomaly.get_anomaly_type_display }}</span>
+                        </td>
+                        <td>
+                            <span class="badge 
+                                {% if anomaly.severity == 'CRITICAL' %}bg-danger
+                                {% elif anomaly.severity == 'HIGH' %}bg-warning
+                                {% elif anomaly.severity == 'MEDIUM' %}bg-info
+                                {% else %}bg-secondary{% endif %}">
+                                {{ anomaly.severity }}
+                            </span>
+                        </td>
+                        <td>{{ anomaly.description|truncatechars:80 }}</td>
+                        <td>
+                            {% if anomaly.line_number %}
+                                <code>{{ anomaly.line_number }}</code>
+                            {% else %}
+                                <span class="text-muted">N/A</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <small class="text-muted">{{ anomaly.detected_at|timesince }} ago</small>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% if anomalies.count > 10 %}
+        <div class="text-center">
+            <a href="{% url 'report' analysis.id %}" class="btn btn-outline-primary">
+                View All {{ anomalies.count }} Anomalies
+            </a>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endif %}
+
+<!-- Additional Analysis -->
+<div class="row">
+    {% if suspicious_ips %}
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="fas fa-shield-alt me-2"></i>Suspicious IP Addresses
+                </h5>
+            </div>
+            <div class="card-body">
+                {% for ip_data in suspicious_ips|slice:":5" %}
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <code>{{ ip_data.ip }}</code>
+                    <span class="badge bg-warning">{{ ip_data.count }} requests ({{ ip_data.frequency|floatformat:1 }}%)</span>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    {% if error_patterns %}
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="fas fa-search me-2"></i>Error Patterns (NLP)
+                </h5>
+            </div>
+            <div class="card-body">
+                {% for pattern in error_patterns|slice:":5" %}
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <strong>{{ pattern.keyword }}</strong>
+                    <span class="badge bg-info">{{ pattern.frequency }} occurrences</span>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{% static 'js/dashboard.js' %}"></script>
+<script>
+// Initialize charts with data
+const logLevelsData = {{ log_levels_data|safe }};
+const severityData = {{ severity_distribution|safe }};
+
+// Log Levels Pie Chart
+const logLevelsCtx = document.getElementById('logLevelsChart').getContext('2d');
+new Chart(logLevelsCtx, {
+    type: 'pie',
+    data: {
+        labels: Object.keys(logLevelsData),
+        datasets: [{
+            data: Object.values(logLevelsData),
+            backgroundColor: [
+                '#dc3545', // ERROR - red
+                '#fd7e14', // WARNING - orange  
+                '#17a2b8', // INFO - cyan
+                '#6c757d', // DEBUG - gray
+                '#6f42c1'  // CRITICAL - purple
+            ]
+        }]
+    },
+    options: {
+        responsive: true,
+        plugins: {
+            legend: {
+                position: 'bottom'
+            }
+        }
+    }
+});
+
+// Severity Bar Chart
+const severityCtx = document.getElementById('severityChart').getContext('2d');
+new Chart(severityCtx, {
+    type: 'bar',
+    data: {
+        labels: Object.keys(severityData),
+        datasets: [{
+            label: 'Anomalies',
+            data: Object.values(severityData),
+            backgroundColor: [
+                '#dc3545', // CRITICAL - red
+                '#ffc107', // HIGH - yellow
+                '#17a2b8', // MEDIUM - cyan
+                '#28a745'  // LOW - green
+            ]
+        }]
+    },
+    options: {
+        responsive: true,
+        scales: {
+            y: {
+                beginAtZero: true,
+                ticks: {
+                    stepSize: 1
+                }
+            }
+        },
+        plugins: {
+            legend: {
+                display: false
+            }
+        }
+    }
+});
+</script>
+{% endblock %}

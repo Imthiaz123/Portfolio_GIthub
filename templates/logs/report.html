@@ -1,0 +1,346 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Analysis Report - Log Validator{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2>
+        <i class="fas fa-file-alt me-2"></i>Analysis Report
+    </h2>
+    <div class="btn-group">
+        <a href="{% url 'dashboard' analysis.id %}" class="btn btn-outline-primary">
+            <i class="fas fa-chart-bar me-1"></i>Dashboard
+        </a>
+        <a href="{% url 'download_csv' analysis.id %}" class="btn btn-success">
+            <i class="fas fa-download me-1"></i>Download CSV
+        </a>
+        <a href="{% url 'download_pdf' analysis.id %}" class="btn btn-danger">
+            <i class="fas fa-file-pdf me-1"></i>Download PDF
+        </a>
+    </div>
+</div>
+
+<!-- Report Header -->
+<div class="card mb-4">
+    <div class="card-header bg-primary text-white">
+        <h4 class="mb-0">{{ analysis.log_file.name }}</h4>
+    </div>
+    <div class="card-body">
+        <div class="row">
+            <div class="col-md-6">
+                <table class="table table-borderless">
+                    <tr>
+                        <td><strong>Analysis Date:</strong></td>
+                        <td>{{ analysis.created_at|date:"F j, Y g:i A" }}</td>
+                    </tr>
+                    <tr>
+                        <td><strong>File Size:</strong></td>
+                        <td>{{ analysis.log_file.file_size|filesizeformat }}</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Total Entries:</strong></td>
+                        <td>{{ analysis.total_entries|floatformat:0 }}</td>
+                    </tr>
+                </table>
+            </div>
+            <div class="col-md-6">
+                <table class="table table-borderless">
+                    <tr>
+                        <td><strong>Log Format:</strong></td>
+                        <td>{{ analysis.log_format_detected|default:"Unknown" }}</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Processing Time:</strong></td>
+                        <td>{{ analysis.processing_time|floatformat:2 }} seconds</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Anomalies Detected:</strong></td>
+                        <td><span class="badge bg-warning">{{ analysis.anomalies_detected }}</span></td>
+                    </tr>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Summary Statistics -->
+<div class="card mb-4">
+    <div class="card-header">
+        <h5 class="mb-0">
+            <i class="fas fa-chart-bar me-2"></i>Summary Statistics
+        </h5>
+    </div>
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-striped">
+                <thead>
+                    <tr>
+                        <th>Log Level</th>
+                        <th>Count</th>
+                        <th>Percentage</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><span class="badge bg-danger">CRITICAL</span></td>
+                        <td>{{ analysis.critical_count }}</td>
+                        <td>{{ analysis.critical_count|floatformat:1 }}%</td>
+                        <td>
+                            {% if analysis.critical_count > 0 %}
+                                <i class="fas fa-exclamation-triangle text-danger"></i> Attention Required
+                            {% else %}
+                                <i class="fas fa-check text-success"></i> Good
+                            {% endif %}
+                        </td>
+                    </tr>
+                    <tr>
+                        <td><span class="badge bg-warning">ERROR</span></td>
+                        <td>{{ analysis.error_count }}</td>
+                        <td>{% widthratio analysis.error_count analysis.total_entries 100 %}%</td>
+                        <td>
+                            {% if analysis.error_count > analysis.total_entries|floatformat:1 %}
+                                <i class="fas fa-exclamation-triangle text-warning"></i> Monitor
+                            {% else %}
+                                <i class="fas fa-check text-success"></i> Normal
+                            {% endif %}
+                        </td>
+                    </tr>
+                    <tr>
+                        <td><span class="badge bg-orange">WARNING</span></td>
+                        <td>{{ analysis.warning_count }}</td>
+                        <td>{% widthratio analysis.warning_count analysis.total_entries 100 %}%</td>
+                        <td><i class="fas fa-info text-info"></i> Informational</td>
+                    </tr>
+                    <tr>
+                        <td><span class="badge bg-info">INFO</span></td>
+                        <td>{{ analysis.info_count }}</td>
+                        <td>{% widthratio analysis.info_count analysis.total_entries 100 %}%</td>
+                        <td><i class="fas fa-check text-success"></i> Normal</td>
+                    </tr>
+                    <tr>
+                        <td><span class="badge bg-secondary">DEBUG</span></td>
+                        <td>{{ analysis.debug_count }}</td>
+                        <td>{% widthratio analysis.debug_count analysis.total_entries 100 %}%</td>
+                        <td><i class="fas fa-check text-success"></i> Normal</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- Detailed Anomalies -->
+{% if anomalies %}
+<div class="card mb-4">
+    <div class="card-header">
+        <h5 class="mb-0">
+            <i class="fas fa-exclamation-triangle me-2"></i>Detected Anomalies ({{ anomalies.count }})
+        </h5>
+    </div>
+    <div class="card-body">
+        {% for anomaly in anomalies %}
+        <div class="alert 
+            {% if anomaly.severity == 'CRITICAL' %}alert-danger
+            {% elif anomaly.severity == 'HIGH' %}alert-warning
+            {% elif anomaly.severity == 'MEDIUM' %}alert-info
+            {% else %}alert-secondary{% endif %} mb-3">
+            
+            <div class="d-flex justify-content-between align-items-start">
+                <div>
+                    <h6 class="alert-heading">
+                        <span class="badge 
+                            {% if anomaly.severity == 'CRITICAL' %}bg-danger
+                            {% elif anomaly.severity == 'HIGH' %}bg-warning
+                            {% elif anomaly.severity == 'MEDIUM' %}bg-info
+                            {% else %}bg-secondary{% endif %} me-2">
+                            {{ anomaly.severity }}
+                        </span>
+                        {{ anomaly.get_anomaly_type_display }}
+                    </h6>
+                    <p class="mb-1">{{ anomaly.description }}</p>
+                    
+                    {% if anomaly.line_number %}
+                    <small class="text-muted">
+                        <i class="fas fa-map-marker-alt me-1"></i>Line {{ anomaly.line_number }}
+                    </small>
+                    {% endif %}
+                    
+                    {% if anomaly.log_entry %}
+                    <details class="mt-2">
+                        <summary class="btn btn-sm btn-outline-secondary">View Log Entry</summary>
+                        <pre class="mt-2 p-2 bg-light border rounded"><code>{{ anomaly.log_entry }}</code></pre>
+                    </details>
+                    {% endif %}
+                </div>
+                <small class="text-muted">{{ anomaly.detected_at|timesince }} ago</small>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% else %}
+<div class="alert alert-success">
+    <i class="fas fa-check-circle me-2"></i>
+    <strong>No anomalies detected!</strong> Your log file appears to be clean.
+</div>
+{% endif %}
+
+<!-- Additional Analysis Results -->
+<div class="row">
+    {% if suspicious_ips %}
+    <div class="col-md-6 mb-4">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="fas fa-shield-alt me-2"></i>Suspicious IP Addresses
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-sm">
+                        <thead>
+                            <tr>
+                                <th>IP Address</th>
+                                <th>Requests</th>
+                                <th>Frequency</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for ip_data in suspicious_ips %}
+                            <tr>
+                                <td><code>{{ ip_data.ip }}</code></td>
+                                <td>{{ ip_data.count }}</td>
+                                <td>
+                                    <span class="badge 
+                                        {% if ip_data.frequency > 0.3 %}bg-danger
+                                        {% elif ip_data.frequency > 0.2 %}bg-warning
+                                        {% else %}bg-info{% endif %}">
+                                        {{ ip_data.frequency|floatformat:1 }}%
+                                    </span>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    {% if error_patterns %}
+    <div class="col-md-6 mb-4">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="fas fa-search me-2"></i>Error Pattern Analysis (NLP)
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-sm">
+                        <thead>
+                            <tr>
+                                <th>Keyword</th>
+                                <th>Frequency</th>
+                                <th>Percentage</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for pattern in error_patterns %}
+                            <tr>
+                                <td><strong>{{ pattern.keyword }}</strong></td>
+                                <td>{{ pattern.frequency }}</td>
+                                <td>{{ pattern.percentage|floatformat:2 }}%</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+</div>
+
+<!-- Health Assessment -->
+<div class="card">
+    <div class="card-header">
+        <h5 class="mb-0">
+            <i class="fas fa-heartbeat me-2"></i>Overall Health Assessment
+        </h5>
+    </div>
+    <div class="card-body">
+        {% with error_rate=analysis.error_count|add:analysis.critical_count %}
+        {% with total_errors=error_rate|add:analysis.warning_count %}
+        {% with error_percentage=error_rate|floatformat:1 %}
+        
+        <div class="row text-center">
+            <div class="col-md-4">
+                <div class="p-3">
+                    {% if error_rate == 0 %}
+                        <i class="fas fa-check-circle fa-3x text-success mb-2"></i>
+                        <h5 class="text-success">Excellent</h5>
+                    {% elif error_percentage < 5 %}
+                        <i class="fas fa-thumbs-up fa-3x text-info mb-2"></i>
+                        <h5 class="text-info">Good</h5>
+                    {% elif error_percentage < 15 %}
+                        <i class="fas fa-exclamation-triangle fa-3x text-warning mb-2"></i>
+                        <h5 class="text-warning">Fair</h5>
+                    {% else %}
+                        <i class="fas fa-times-circle fa-3x text-danger mb-2"></i>
+                        <h5 class="text-danger">Poor</h5>
+                    {% endif %}
+                    <small class="text-muted">Error Rate: {{ error_percentage }}%</small>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="p-3">
+                    {% if analysis.anomalies_detected == 0 %}
+                        <i class="fas fa-shield-alt fa-3x text-success mb-2"></i>
+                        <h5 class="text-success">Secure</h5>
+                    {% elif analysis.anomalies_detected < 5 %}
+                        <i class="fas fa-shield-alt fa-3x text-warning mb-2"></i>
+                        <h5 class="text-warning">Monitor</h5>
+                    {% else %}
+                        <i class="fas fa-shield-alt fa-3x text-danger mb-2"></i>
+                        <h5 class="text-danger">Alert</h5>
+                    {% endif %}
+                    <small class="text-muted">{{ analysis.anomalies_detected }} anomalies</small>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="p-3">
+                    {% if analysis.log_format_detected != 'unknown' %}
+                        <i class="fas fa-cog fa-3x text-success mb-2"></i>
+                        <h5 class="text-success">Structured</h5>
+                        <small class="text-muted">{{ analysis.log_format_detected }}</small>
+                    {% else %}
+                        <i class="fas fa-question-circle fa-3x text-secondary mb-2"></i>
+                        <h5 class="text-secondary">Unstructured</h5>
+                        <small class="text-muted">Unknown format</small>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        
+        {% endwith %}
+        {% endwith %}
+        {% endwith %}
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+// Auto-expand first few anomaly details
+document.addEventListener('DOMContentLoaded', function() {
+    const details = document.querySelectorAll('details');
+    for (let i = 0; i < Math.min(3, details.length); i++) {
+        details[i].open = true;
+    }
+});
+</script>
+{% endblock %}

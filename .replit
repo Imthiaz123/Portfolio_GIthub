@@ -1,4 +1,4 @@
-modules = ["python-3.11"]
+modules = ["python-3.11", "python3"]
 [agent]
 expertMode = true
 
@@ -16,15 +16,15 @@ author = "agent"
 
 [[workflows.workflow.tasks]]
 task = "workflow.run"
-args = "Django Log Validator"
+args = "Task Manager API"
 
 [[workflows.workflow]]
-name = "Django Log Validator"
+name = "Task Manager API"
 author = "agent"
 
 [[workflows.workflow.tasks]]
 task = "shell.exec"
-args = "pip install django nltk reportlab && python run_server.py"
+args = "python run_taskmanager.py"
 waitForPort = 5000
 
 [workflows.workflow.metadata]

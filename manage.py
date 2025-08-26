@@ -6,8 +6,7 @@ import sys
 
 def main():
     """Run administrative tasks."""
-    os.environ.setdefault('DJANGO_SECRET_KEY', 'dev-secret-key-change-in-production')
-    os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'logvalidator.settings')
+    os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'taskmanager.settings')
     try:
         from django.core.management import execute_from_command_line
     except ImportError as exc:

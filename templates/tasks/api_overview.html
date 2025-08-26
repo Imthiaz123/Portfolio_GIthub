@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Task Manager API</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body class="bg-light">
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+        <div class="container">
+            <a class="navbar-brand" href="/">
+                <i class="fas fa-tasks me-2"></i>Task Manager API
+            </a>
+            <div class="navbar-nav ms-auto">
+                <a class="nav-link" href="/api/">
+                    <i class="fas fa-code me-1"></i>API Browser
+                </a>
+                <a class="nav-link" href="/admin/">
+                    <i class="fas fa-cog me-1"></i>Admin
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container mt-5">
+        <div class="row">
+            <div class="col-lg-8 mx-auto">
+                <div class="text-center mb-5">
+                    <h1 class="display-4">
+                        <i class="fas fa-tasks text-primary me-3"></i>Task Manager API
+                    </h1>
+                    <p class="lead">RESTful API for project and task management with PostgreSQL persistence</p>
+                </div>
+
+                <!-- API Endpoints -->
+                <div class="card mb-4">
+                    <div class="card-header bg-primary text-white">
+                        <h3 class="mb-0">
+                            <i class="fas fa-list me-2"></i>API Endpoints
+                        </h3>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <h5><i class="fas fa-folder text-info me-2"></i>Projects</h5>
+                                <ul class="list-group list-group-flush mb-4">
+                                    <li class="list-group-item d-flex justify-content-between">
+                                        <span><code>GET /api/projects/</code></span>
+                                        <small class="text-muted">List all projects</small>
+                                    </li>
+                                    <li class="list-group-item d-flex justify-content-between">
+                                        <span><code>POST /api/projects/</code></span>
+                                        <small class="text-muted">Create project</small>
+                                    </li>
+                                    <li class="list-group-item d-flex justify-content-between">
+                                        <span><code>GET /api/projects/{id}/</code></span>
+                                        <small class="text-muted">Get project details</small>
+                                    </li>
+                                    <li class="list-group-item d-flex justify-content-between">
+                                        <span><code>PUT/PATCH /api/projects/{id}/</code></span>
+                                        <small class="text-muted">Update project</small>
+                                    </li>
+                                    <li class="list-group-item d-flex justify-content-between">
+                                        <span><code>DELETE /api/projects/{id}/</code></span>
+                                        <small class="text-muted">Delete project</small>
+                                    </li>
+                                </ul>
+
+                                <h5><i class="fas fa-check-square text-success me-2"></i>Tasks</h5>
+                                <ul class="list-group list-group-flush mb-4">
+                                    <li class="list-group-item d-flex justify-content-between">
+                                        <span><code>GET /api/tasks/</code></span>
+                                        <small class="text-muted">List all tasks</small>
+                                    </li>
+                                    <li class="list-group-item d-flex justify-content-between">
+                                        <span><code>POST /api/tasks/</code></span>
+                                        <small class="text-muted">Create task</small>
+                                    </li>
+                                    <li class="list-group-item d-flex justify-content-between">
+                                        <span><code>GET /api/tasks/my_tasks/</code></span>
+                                        <small class="text-muted">Get my tasks</small>
+                                    </li>
+                                    <li class="list-group-item d-flex justify-content-between">
+                                        <span><code>POST /api/tasks/{id}/add_comment/</code></span>
+                                        <small class="text-muted">Add comment</small>
+                                    </li>
+                                    <li class="list-group-item d-flex justify-content-between">
+                                        <span><code>POST /api/tasks/{id}/log_time/</code></span>
+                                        <small class="text-muted">Log time entry</small>
+                                    </li>
+                                </ul>
+                            </div>
+                            <div class="col-md-6">
+                                <h5><i class="fas fa-users text-warning me-2"></i>Users</h5>
+                                <ul class="list-group list-group-flush mb-4">
+                                    <li class="list-group-item d-flex justify-content-between">
+                                        <span><code>GET /api/users/</code></span>
+                                        <small class="text-muted">List all users</small>
+                                    </li>
+                                    <li class="list-group-item d-flex justify-content-between">
+                                        <span><code>GET /api/users/{id}/</code></span>
+                                        <small class="text-muted">Get user details</small>
+                                    </li>
+                                </ul>
+
+                                <h5><i class="fas fa-chart-bar text-danger me-2"></i>Analytics</h5>
+                                <ul class="list-group list-group-flush mb-4">
+                                    <li class="list-group-item d-flex justify-content-between">
+                                        <span><code>GET /api/projects/dashboard_stats/</code></span>
+                                        <small class="text-muted">Project statistics</small>
+                                    </li>
+                                    <li class="list-group-item d-flex justify-content-between">
+                                        <span><code>GET /api/tasks/dashboard_stats/</code></span>
+                                        <small class="text-muted">Task statistics</small>
+                                    </li>
+                                </ul>
+
+                                <h5><i class="fas fa-key text-secondary me-2"></i>Authentication</h5>
+                                <ul class="list-group list-group-flush">
+                                    <li class="list-group-item d-flex justify-content-between">
+                                        <span><code>POST /api/auth/token/</code></span>
+                                        <small class="text-muted">Get auth token</small>
+                                    </li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Features -->
+                <div class="row">
+                    <div class="col-md-4 mb-3">
+                        <div class="card text-center h-100">
+                            <div class="card-body">
+                                <i class="fas fa-database fa-3x text-primary mb-3"></i>
+                                <h5>PostgreSQL</h5>
+                                <p class="text-muted">Production-ready database with ACID compliance and advanced indexing</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4 mb-3">
+                        <div class="card text-center h-100">
+                            <div class="card-body">
+                                <i class="fas fa-filter fa-3x text-success mb-3"></i>
+                                <h5>Advanced Filtering</h5>
+                                <p class="text-muted">Search, filter, and sort by multiple fields with pagination support</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4 mb-3">
+                        <div class="card text-center h-100">
+                            <div class="card-body">
+                                <i class="fas fa-shield-alt fa-3x text-warning mb-3"></i>
+                                <h5>Authentication</h5>
+                                <p class="text-muted">Token-based authentication with permission controls</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Quick Start -->
+                <div class="card mt-4">
+                    <div class="card-header">
+                        <h5 class="mb-0">
+                            <i class="fas fa-rocket me-2"></i>Quick Start
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <ol>
+                            <li>Get authentication token: <code>POST /api/auth/token/</code> with username/password</li>
+                            <li>Include token in headers: <code>Authorization: Token your_token_here</code></li>
+                            <li>Start making API calls to manage projects and tasks</li>
+                        </ol>
+                        <div class="alert alert-info">
+                            <i class="fas fa-info-circle me-2"></i>
+                            Visit <a href="/api/" class="alert-link">/api/</a> for the interactive API browser
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
